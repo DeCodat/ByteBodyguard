@@ -1,0 +1,187 @@
+<!doctype html>
+<html lang="ro">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <title>ByteBodyguard — Static Threat Intelligence &amp; Triage Engine</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500;600&family=Space+Grotesk:wght@600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+<div class="bg-grid" aria-hidden="true"></div>
+<div class="ambient-glow ambient-1" aria-hidden="true"></div>
+<div class="ambient-glow ambient-2" aria-hidden="true"></div>
+
+<section id="auth" class="wrap auth-stage" hidden>
+  <div class="brand-hero">
+    <div class="shield-emblem">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+        <path d="M9 12l2 2 4-4"/>
+      </svg>
+    </div>
+    <span class="pill-tag">STATIC TRIAGE ENGINE · v2.4</span>
+    <h1>ByteBodyguard</h1>
+    <p>Platformă de analiză statică, detecție euristică și extracție IOC fără execuția codului.</p>
+  </div>
+
+  <form id="auth-form" class="panel authbox glass-card">
+    <div class="card-shine" aria-hidden="true"></div>
+    <h2 id="auth-title">Autentificare</h2>
+
+    <div class="field-group">
+      <label for="u">Utilizator</label>
+      <input class="field" id="u" autocomplete="username" maxlength="32" placeholder="ex: analyst_01" required>
+    </div>
+
+    <div class="field-group">
+      <label for="p">Parolă</label>
+      <input class="field" id="p" type="password" autocomplete="current-password" placeholder="••••••••" required>
+    </div>
+
+    <div id="p2box" class="field-group" hidden>
+      <label for="p2">Confirmă parola</label>
+      <input class="field" id="p2" type="password" autocomplete="new-password" placeholder="••••••••">
+    </div>
+
+    <div class="auth-actions">
+      <button class="btn primary-glow" id="auth-go" type="submit">
+        <span>Intră în cont</span>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14M12 5l7 7-7 7"/></svg>
+      </button>
+      <button class="btn ghost" id="auth-switch" type="button">Nu ai cont? Creează unul</button>
+    </div>
+
+    <p id="auth-msg" role="alert"></p>
+    <p class="note">Sesiune securizată PostgreSQL · PBKDF2-SHA256 · Cookie HttpOnly</p>
+  </form>
+</section>
+
+<div class="wrap app-stage" id="app" hidden>
+  <header class="topbar glass-card">
+    <div class="brand-inline">
+      <div class="shield-emblem sm">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+          <path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/>
+          <path d="M9 12l2 2 4-4"/>
+        </svg>
+      </div>
+      <div>
+        <div class="title-row">
+          <h1>ByteBodyguard</h1>
+          <span class="live-dot" title="Engine activ pe server"><span></span>ONLINE</span>
+        </div>
+        <p class="subtitle">Analiză statică pe server &amp; mapare MITRE ATT&amp;CK</p>
+      </div>
+    </div>
+
+    <div class="bar user-controls">
+      <div class="user-chip">
+        <span class="avatar-dot"></span>
+        <span>Operator: <b id="who"></b></span>
+      </div>
+      <button class="btn ghost sm-btn" id="logout" type="button">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4M16 17l5-5-5-5M21 12H9"/></svg>
+        <span>Ieșire</span>
+      </button>
+    </div>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" data-tab="file" aria-selected="true">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+      <span>Fișier</span>
+    </button>
+    <button role="tab" data-tab="text" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+      <span>Text / script</span>
+    </button>
+    <button role="tab" data-tab="history" aria-selected="false">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <span>Istoric</span>
+    </button>
+  </nav>
+
+  <main>
+    <section id="tab-file" class="panel glass-card">
+      <label class="drop" id="drop">
+        <input type="file" id="file">
+        <div class="radar-ring" aria-hidden="true"></div>
+        <div class="drop-icon">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/>
+            <polyline points="17 8 12 3 7 8"/>
+            <line x1="12" y1="3" x2="12" y2="15"/>
+          </svg>
+        </div>
+        <span id="fl" class="drop-title">Alege un fișier sau trage-l aici</span>
+        <span class="drop-hint">PE / ELF / ZIP / PDF / Scripturi · Limită maximă 25 MB · Izolat în memorie</span>
+      </label>
+      <div class="action-row">
+        <button class="btn primary-glow" id="go-file">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="11" cy="11" r="8"/><line x1="21" y1="21" x2="16.65" y2="16.65"/></svg>
+          <span>Scanează fișierul</span>
+        </button>
+      </div>
+    </section>
+
+    <section id="tab-text" class="panel glass-card" hidden>
+      <div class="field-group">
+        <label for="label">Etichetă raport (opțional)</label>
+        <input class="field" id="label" maxlength="100" placeholder="ex: payload_powershell_suspect.ps1">
+      </div>
+      <div class="field-group">
+        <label for="content">Conținut brut / Script / Log</label>
+        <textarea class="field mono" id="content" rows="9" placeholder="Lipește aici un script, o comandă codificată Base64, un fragment de log sau un payload..."></textarea>
+      </div>
+      <div class="action-row">
+        <button class="btn primary-glow" id="go-text">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          <span>Scanează textul</span>
+        </button>
+      </div>
+    </section>
+
+    <section id="tab-history" class="panel glass-card" hidden>
+      <div class="bar history-bar">
+        <div class="filter-wrap">
+          <select id="filter" class="field" aria-label="Filtru verdict">
+            <option value="">Toate verdictele</option>
+            <option value="malicious">Malițios</option>
+            <option value="suspicious">Suspect</option>
+            <option value="clean">Curat</option>
+          </select>
+          <span id="count" class="count-pill">0 scanări</span>
+        </div>
+        <button class="btn ghost danger-ghost" id="clear">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="3 6 5 6 21 6"/><path d="M19 6l-1 14a2 2 0 0 1-2 2H8a2 2 0 0 1-2-2L5 6"/></svg>
+          <span>Șterge tot istoricul</span>
+        </button>
+      </div>
+      <div class="tw">
+        <table>
+          <thead>
+            <tr>
+              <th>Data</th>
+              <th>Nume</th>
+              <th>Tip</th>
+              <th>Scor</th>
+              <th>Verdict</th>
+              <th></th>
+            </tr>
+          </thead>
+          <tbody id="hist"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <p id="msg" role="status"></p>
+    <article id="report" class="glass-card" hidden></article>
+  </main>
+</div>
+
+<script src="app.js" defer></script>
+</body>
+</html>

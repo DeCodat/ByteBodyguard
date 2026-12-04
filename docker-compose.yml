@@ -1,0 +1,54 @@
+services:
+  nginx:
+    image: nginx:alpine
+    container_name: bytebodyguard-nginx
+    ports:
+      - "80:80"
+    volumes:
+      - ./nginx/nginx.conf:/etc/nginx/conf.d/default.conf:ro
+      - ./frontend:/usr/share/nginx/html:ro
+    depends_on:
+      - backend
+    networks:
+      - app_net
+    restart: unless-stopped
+
+  backend:
+    build: ./backend
+    container_name: bytebodyguard-backend
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-postgresql://bbg_user:bbg_secret_pass@db:5432/bytebodyguard}
+      GEMINI_API_KEY: ${GEMINI_API_KEY:-}
+      GEMINI_MODEL: ${GEMINI_MODEL:-gemini-3.5-flash-lite}
+      GEMINI_FALLBACK_MODELS: ${GEMINI_FALLBACK_MODELS:-gemini-3.1-flash-lite,gemma-4-26b-a4b-it,gemma-4-31b-it}
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - app_net
+    restart: unless-stopped
+
+  db:
+    image: postgres:16-alpine
+    container_name: bytebodyguard-db
+    environment:
+      POSTGRES_USER: ${POSTGRES_USER:-bbg_user}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-bbg_secret_pass}
+      POSTGRES_DB: ${POSTGRES_DB:-bytebodyguard}
+    volumes:
+      - pg_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U bbg_user -d bytebodyguard"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
+    networks:
+      - app_net
+    restart: unless-stopped
+
+volumes:
+  pg_data:
+
+networks:
+  app_net:
+    driver: bridge

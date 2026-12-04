@@ -1,0 +1,15 @@
+﻿.env
+.env.*
+!.env.example
+
+__pycache__/
+*.py[cod]
+*.class
+.venv/
+venv/
+env/
+
+.DS_Store
+Thumbs.db
+*.log
+pg_data/
