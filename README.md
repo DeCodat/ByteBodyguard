@@ -18,3 +18,4 @@ Platforma de analiza statica, detectie euristica si triaj threat intelligence (f
 4. Deschide http://localhost in browser.
 
 Nota: Detectia statica este euristica si nu inlocuieste o solutie antivirus completa sau analiza dinamica in sandbox.
+
