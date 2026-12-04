@@ -9,7 +9,7 @@ Platforma de analiza statica, detectie euristica si triaj threat intelligence (f
 
 ## Rulare locala cu Docker
 1. Cloneaza repository-ul si intra in folder:
-   git clone <URL_REPO>
+   git clone https://github.com/DeCodat/ByteBodyguard.git
    cd ByteBodyguard
 2. Creeaza fisierul .env pornind de la .env.example si adauga GEMINI_API_KEY:
    Copy-Item .env.example .env
